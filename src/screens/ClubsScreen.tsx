@@ -6,6 +6,7 @@ import {showAlert, showConfirm} from "@/lib/alert";
 import {Club, RosterEntry} from "@/types/types";
 import {darkColors, spacing, radius} from "@/lib/theme";
 import {SafeAreaView} from "react-native-safe-area-context";
+import {router} from "expo-router";
 
 export default function ClubsScreen() {
     const { session, profile } = useAuth();
@@ -168,6 +169,9 @@ export default function ClubsScreen() {
                             <Text style={{fontFamily: 'Inter_400Regular', color: darkColors.textSecondary, fontSize: 12}}>{item.description}</Text>
                             <Pressable style={[joinedClubIds.includes(item.id) ? {backgroundColor: darkColors.danger} : {backgroundColor: darkColors.success}, {paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.sm, marginTop: spacing.lg}]} onPress={() => toggleMembership(item.id)} disabled={loading}>
                                 <Text style={{fontFamily: 'Inter_600SemiBold', color: darkColors.textPrimary}}>{joinedClubIds.includes(item.id) ? 'Leave club' : 'Join club'}</Text>
+                            </Pressable>
+                            <Pressable onPress={() => router.push(`/clubs/${item.id}`)}>
+                                <Text>Enter Club</Text>
                             </Pressable>
                             {isAdmin && (
                                 <View style={{flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm, justifyContent: 'space-evenly'}}>

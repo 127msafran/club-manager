@@ -8,17 +8,19 @@ export function showAlert(message: string) {
     }
 }
 
-export function showConfirm(message: string, onConfirm: () => void) {
+export function showConfirm(message: string, onConfirm: () => void, onCancel?: () => void) {
     if (Platform.OS === 'web') {
         if (window.confirm(message)) {
             onConfirm();
+        } else {
+            onCancel?.();
         }
     } else {
         Alert.alert(
             'Are you sure?',
             message,
             [
-                { text: 'Cancel', style: 'cancel' },
+                { text: 'Cancel', style: 'cancel', onPress: onCancel },
                 { text: 'Confirm', onPress: onConfirm, style: 'destructive' },
             ]
         );

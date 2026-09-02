@@ -3,7 +3,7 @@ import {useAuth} from "@/lib/AuthContext";
 import {useEffect, useState} from "react";
 import {showAlert} from "@/lib/alert";
 import {supabase} from "@/lib/supabase";
-import {Roles, SchoolUser} from "@/types/types";
+import {UserRoles, SchoolUser} from "@/types/types";
 import {SafeAreaView} from "react-native-safe-area-context";
 import {darkColors, radius, spacing} from "@/lib/theme";
 
@@ -88,7 +88,7 @@ export default function AdminDashboard() {
         setLoading(false);
     }
 
-    async function handleChangeRole(userId: string, newRole: Roles) {
+    async function handleChangeRole(userId: string, newRole: UserRoles) {
         setLoading(true);
         const {error} = await supabase.from('profiles').update({ role: newRole }).eq('id', userId);
 

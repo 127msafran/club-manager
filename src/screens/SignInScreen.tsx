@@ -47,8 +47,6 @@ export default function SignInScreen() {
                 placeholder="Email"
                 style={{backgroundColor: darkColors.surface, color: darkColors.textPrimary, padding: spacing.md, borderRadius: radius.md, width: '75%', fontFamily: 'Inter_400Regular'}}
                 placeholderTextColor={darkColors.textSecondary}
-                autoComplete="off"
-                textContentType="none"
             />
             <TextInput
                 value={password}
@@ -57,8 +55,6 @@ export default function SignInScreen() {
                 secureTextEntry
                 style={{backgroundColor: darkColors.surface, color: darkColors.textPrimary, padding: spacing.md, borderRadius: radius.md, width: '75%', fontFamily: 'Inter_400Regular'}}
                 placeholderTextColor={darkColors.textSecondary}
-                autoComplete="new-password"
-                textContentType="newPassword"
             />
             <Pressable onPress={handleSignIn} style={{backgroundColor: darkColors.accent, paddingVertical: spacing.sm, paddingHorizontal: spacing.lg, borderRadius: radius.sm, marginTop: spacing.lg}}>
                 <Text style={{color: darkColors.textPrimary, fontFamily: 'Quicksand_700Bold'}}>Sign In</Text>

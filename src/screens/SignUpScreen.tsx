@@ -6,6 +6,7 @@ import {showAlert} from "@/lib/alert";
 import {router} from "expo-router";
 import {darkColors, spacing, radius} from "@/lib/theme";
 import {SafeAreaView} from "react-native-safe-area-context";
+import {useAuth} from "@/lib/AuthContext";
 
 export default function SignUpScreen() {
     const [fullName, setFullName] = useState('');
@@ -15,6 +16,7 @@ export default function SignUpScreen() {
     const [loading, setLoading] = useState(false);
     const [schoolQuery, setSchoolQuery] = useState('');
     const [showSuggestions, setShowSuggestions] = useState(false);
+    const { setProfileDirectly } = useAuth();
 
     useEffect(() => {
         void loadSchools();
@@ -90,6 +92,12 @@ export default function SignUpScreen() {
             setLoading(false);
             return;
         }
+
+        setProfileDirectly({
+            full_name: fullName,
+            role: 'student',
+            school_id: matchedSchool.id,
+        });
         setLoading(false);
     }
 
@@ -129,7 +137,7 @@ export default function SignUpScreen() {
                 autoComplete="new-password"
                 textContentType="newPassword"
             />
-            <View style={{width: '75%', position: 'relative', gap: 10}}>
+            <View style={{width: '75%', position: 'relative', gap: 10, zIndex: 10}}>
                 <TextInput
                     placeholder="Enter your school"
                     value={schoolQuery}
