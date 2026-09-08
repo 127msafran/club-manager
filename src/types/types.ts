@@ -1,6 +1,7 @@
 export type UserRoles = 'student' | 'teacher' | 'admin';
-export type SectionTypes = 'people' | 'announcements' | 'assignments';
+export type SectionTypes = 'people' | 'announcements' | 'tasks';
 export type ClubRoles = 'advisor' | 'officer' | 'member';
+export type Theme = 'dark' | 'auto' | 'light';
 
 export interface School {
     id: string;
@@ -8,6 +9,7 @@ export interface School {
 }
 
 export interface Profile {
+    id: string;
     full_name: string;
     role: UserRoles;
     school_id: string;

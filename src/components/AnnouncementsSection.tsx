@@ -227,7 +227,7 @@ export default function AnnouncementsSection(props: AnnouncementsSectionProps) {
                             textAlignVertical={'top'}
                         />
                         <View style={{flexDirection: 'row', justifyContent: 'space-evenly', marginTop: spacing.md}}>
-                            <Pressable style={{paddingVertical: spacing.sm, borderRadius: radius.sm, width: '35%', alignItems: 'center', backgroundColor: darkColors.danger}} onPress={() => {
+                            <Pressable disabled={saving} style={{paddingVertical: spacing.sm, borderRadius: radius.sm, width: '35%', alignItems: 'center', backgroundColor: darkColors.danger}} onPress={() => {
                                 setCreateAnnouncement(false);
                                 setCreateAnnouncementContent('');
                             }}>
@@ -260,7 +260,7 @@ export default function AnnouncementsSection(props: AnnouncementsSectionProps) {
                             textAlignVertical={'top'}
                         />
                         <View style={{flexDirection: 'row', justifyContent: 'space-evenly', marginTop: spacing.md}}>
-                            <Pressable style={{paddingVertical: spacing.sm, borderRadius: radius.sm, width: '35%', alignItems: 'center', backgroundColor: darkColors.danger}} onPress={() => {
+                            <Pressable disabled={saving} style={{paddingVertical: spacing.sm, borderRadius: radius.sm, width: '35%', alignItems: 'center', backgroundColor: darkColors.danger}} onPress={() => {
                                 setEditingAnnouncement(null);
                                 setEditContent('');
                             }}>

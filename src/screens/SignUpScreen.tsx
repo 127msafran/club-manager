@@ -1,4 +1,4 @@
-import {View, Text, TextInput, Pressable, FlatList, ActivityIndicator} from 'react-native';
+import {View, Text, TextInput, Pressable, FlatList, ActivityIndicator, StyleSheet} from 'react-native';
 import {useState, useEffect} from "react";
 import {School} from "@/types/types";
 import {supabase} from "@/lib/supabase";
@@ -94,24 +94,27 @@ export default function SignUpScreen() {
         }
 
         setProfileDirectly({
+            id: data.user.id,
             full_name: fullName,
             role: 'student',
             school_id: matchedSchool.id,
         });
+
+        router.replace('/(onboarding)');
         setLoading(false);
     }
 
     if (loading) {
-        return <View style={{flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: darkColors.background}}><ActivityIndicator color={darkColors.accent}/></View>;
+        return <View style={styles.loadingContainer}><ActivityIndicator color={darkColors.accent}/></View>;
     }
 
     return (
-        <SafeAreaView style={{flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: darkColors.background, padding: spacing.lg, gap: spacing.sm}}>
+        <SafeAreaView style={styles.container}>
             <TextInput
                 placeholder="Full name"
                 value={fullName}
                 onChangeText={setFullName}
-                style={{backgroundColor: darkColors.surface, color: darkColors.textPrimary, padding: spacing.md, borderRadius: radius.md, width: '75%', fontFamily: 'Inter_400Regular', height: 52}}
+                style={styles.input}
                 placeholderTextColor={darkColors.textSecondary}
                 autoComplete="off"
                 textContentType="none"
@@ -122,7 +125,7 @@ export default function SignUpScreen() {
                 onChangeText={setEmail}
                 keyboardType='email-address'
                 autoCapitalize="none"
-                style={{backgroundColor: darkColors.surface, color: darkColors.textPrimary, padding: spacing.md, borderRadius: radius.md, width: '75%', fontFamily: 'Inter_400Regular', height: 52}}
+                style={styles.input}
                 placeholderTextColor={darkColors.textSecondary}
                 autoComplete="off"
                 textContentType="none"
@@ -132,12 +135,12 @@ export default function SignUpScreen() {
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry
-                style={{backgroundColor: darkColors.surface, color: darkColors.textPrimary, padding: spacing.md, borderRadius: radius.md, width: '75%', fontFamily: 'Inter_400Regular', height: 52}}
+                style={styles.input}
                 placeholderTextColor={darkColors.textSecondary}
                 autoComplete="new-password"
                 textContentType="newPassword"
             />
-            <View style={{width: '75%', position: 'relative', gap: 10, zIndex: 10}}>
+            <View style={styles.schoolSelector}>
                 <TextInput
                     placeholder="Enter your school"
                     value={schoolQuery}
@@ -149,7 +152,7 @@ export default function SignUpScreen() {
                             setShowSuggestions(true);
                         }
                     }}
-                    style={{backgroundColor: darkColors.surface, color: darkColors.textPrimary, padding: spacing.md, borderRadius: radius.md, fontFamily: 'Inter_400Regular', height: 52}}
+                    style={styles.schoolInput}
                     placeholderTextColor={darkColors.textSecondary}
                 />
                 {showSuggestions && schoolQuery.length > 0 && (
@@ -157,27 +160,112 @@ export default function SignUpScreen() {
                         keyExtractor={(item) => item.id}
                         data={filteredSchools}
                         renderItem={({item}) => (
-                            <Pressable style={{padding: spacing.sm}} onPress={() => {
+                            <Pressable style={styles.suggestionItem} onPress={() => {
                                 setSchoolQuery(item.name);
                                 setShowSuggestions(false);
                             }}>
-                                <Text style={{color: darkColors.textPrimary, fontFamily: 'Inter_400Regular'}}>{item.name}</Text>
+                                <Text style={styles.suggestionText}>{item.name}</Text>
                             </Pressable>
                         )}
-                        ListEmptyComponent={<View style={{padding: spacing.sm}}><Text style={{color: darkColors.textSecondary, fontFamily: 'Inter_400Regular'}}>Don't see your school? Contact your school administrators to add your school</Text></View>}
-                        style={{maxHeight: 100, backgroundColor: darkColors.surface, position: 'absolute', top: 52 + spacing.sm, left: 0, right: 0, zIndex: 10}}
+                        ListEmptyComponent={<View style={styles.emptySuggestionsContainer}><Text style={styles.emptySuggestionsText}>Don't see your school? Contact your school administrators to add your school</Text></View>}
+                        style={styles.suggestionsList}
                     />
                 )}
             </View>
-            <Pressable style={{backgroundColor: darkColors.accent, paddingVertical: spacing.sm, paddingHorizontal: spacing.lg, borderRadius: radius.sm, marginTop: spacing.lg}} onPress={handleSignUp} disabled={loading}>
-                <Text style={{color: darkColors.textPrimary, fontFamily: 'Quicksand_700Bold'}}>Sign Up</Text>
+            <Pressable style={styles.signUpButton} onPress={handleSignUp} disabled={loading}>
+                <Text style={styles.signUpButtonText}>Sign Up</Text>
             </Pressable>
-            <View style={{flexDirection: 'row'}}>
-                <Text style={{color: darkColors.textSecondary, fontFamily: 'Inter_400Regular'}}>Already have an account? </Text>
+            <View style={styles.accountRow}>
+                <Text style={styles.accountText}>Already have an account? </Text>
                 <Pressable onPress={() => router.push("/sign-in")}>
-                    <Text style={{color: darkColors.accent, fontFamily: 'Inter_400Regular'}}>Sign In</Text>
+                    <Text style={styles.signInText}>Sign In</Text>
                 </Pressable>
             </View>
         </SafeAreaView>
     );
 }
+
+const styles = StyleSheet.create({
+    loadingContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: darkColors.background,
+    },
+    container: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: darkColors.background,
+        padding: spacing.lg,
+        gap: spacing.sm,
+    },
+    input: {
+        backgroundColor: darkColors.surface,
+        color: darkColors.textPrimary,
+        padding: spacing.md,
+        borderRadius: radius.md,
+        width: '75%',
+        fontFamily: 'Inter_400Regular',
+        height: 52,
+    },
+    schoolSelector: {
+        width: '75%',
+        position: 'relative',
+        gap: 10,
+        zIndex: 10,
+    },
+    schoolInput: {
+        backgroundColor: darkColors.surface,
+        color: darkColors.textPrimary,
+        padding: spacing.md,
+        borderRadius: radius.md,
+        fontFamily: 'Inter_400Regular',
+        height: 52,
+    },
+    suggestionsList: {
+        maxHeight: 100,
+        backgroundColor: darkColors.surface,
+        position: 'absolute',
+        top: 52 + spacing.sm,
+        left: 0,
+        right: 0,
+        zIndex: 10,
+    },
+    suggestionItem: {
+        padding: spacing.sm,
+    },
+    suggestionText: {
+        color: darkColors.textPrimary,
+        fontFamily: 'Inter_400Regular',
+    },
+    emptySuggestionsContainer: {
+        padding: spacing.sm,
+    },
+    emptySuggestionsText: {
+        color: darkColors.textSecondary,
+        fontFamily: 'Inter_400Regular',
+    },
+    signUpButton: {
+        backgroundColor: darkColors.accent,
+        paddingVertical: spacing.sm,
+        paddingHorizontal: spacing.lg,
+        borderRadius: radius.sm,
+        marginTop: spacing.lg,
+    },
+    signUpButtonText: {
+        color: darkColors.textPrimary,
+        fontFamily: 'Quicksand_700Bold',
+    },
+    accountRow: {
+        flexDirection: 'row',
+    },
+    accountText: {
+        color: darkColors.textSecondary,
+        fontFamily: 'Inter_400Regular',
+    },
+    signInText: {
+        color: darkColors.accent,
+        fontFamily: 'Inter_400Regular',
+    },
+});

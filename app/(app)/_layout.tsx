@@ -17,6 +17,7 @@ export default function AppLayout() {
                 tabBarActiveTintColor: darkColors.accent,
                 tabBarInactiveTintColor: darkColors.textSecondary,
                 headerShown: false,
+                sceneStyle: {backgroundColor: darkColors.background},
                 tabBarStyle: {backgroundColor: darkColors.surface, borderTopWidth: 0, paddingTop: 5},
             }}
         >

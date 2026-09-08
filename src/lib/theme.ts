@@ -10,7 +10,7 @@ export const darkColors = {
 
 export const lightColors = {
     background: '#F8FAFC',
-    surface: '#FFFFFF',
+    surface: '#a9a7a7',
     textPrimary: '#0F172A',
     textSecondary: '#64748B',
     accent: '#2563EB',

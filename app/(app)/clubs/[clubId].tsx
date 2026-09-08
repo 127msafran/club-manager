@@ -96,7 +96,10 @@ export default function ClubWithId() {
 
     return (
         <SafeAreaView style={{flex: 1, justifyContent: 'flex-start', backgroundColor: darkColors.background}} edges={['top', 'left', 'right']}>
-            <ScrollView contentContainerStyle={{padding: spacing.sm, flexGrow: 1}}>
+            <ScrollView
+                style={{backgroundColor: darkColors.background}}
+                contentContainerStyle={{padding: spacing.sm, flexGrow: 1, backgroundColor: darkColors.background}}
+            >
                 <View
                     style={{backgroundColor: darkColors.surface, borderRadius: radius.md, paddingTop: spacing.md, paddingLeft: spacing.md, paddingRight: spacing.md}}
                 >
@@ -111,9 +114,9 @@ export default function ClubWithId() {
                         </Pressable>
                         <Pressable onPress={() => {
                             setSelectedAnnouncement(null);
-                            setActiveSection('assignments');
+                            setActiveSection('tasks');
                         }}>
-                            <Text style={[activeSection === 'assignments' ? {color: darkColors.accent, borderBottomWidth: 2, borderBottomColor: darkColors.accent} : {color: darkColors.textSecondary}, {fontFamily: 'Inter_600SemiBold', paddingBottom: spacing.sm}]}>Assignments</Text>
+                            <Text style={[activeSection === 'tasks' ? {color: darkColors.accent, borderBottomWidth: 2, borderBottomColor: darkColors.accent} : {color: darkColors.textSecondary}, {fontFamily: 'Inter_600SemiBold', paddingBottom: spacing.sm}]}>Tasks</Text>
                         </Pressable>
                         <Pressable onPress={() => {
                             setSelectedAnnouncement(null);
@@ -126,8 +129,8 @@ export default function ClubWithId() {
                 {activeSection === 'announcements' && (
                     <AnnouncementsSection clubId={normalizedClubId} userClubRole={userClubRole} selectedAnnouncement={selectedAnnouncement} setSelectedAnnouncement={setSelectedAnnouncement}/>
                 )}
-                {activeSection === 'assignments' && (
-                    <Text>Assignments section</Text>
+                {activeSection === 'tasks' && (
+                    <Text>Tasks section</Text>
                 )}
                 {activeSection === 'people' && (
                     <PeopleSection clubId={normalizedClubId}/>

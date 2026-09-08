@@ -1,4 +1,4 @@
-import { Slot } from 'expo-router';
+import { DefaultTheme, DarkTheme, Slot, ThemeProvider } from 'expo-router';
 import {AuthProvider, useAuth} from "@/lib/AuthContext";
 import {ActivityIndicator, View} from "react-native";
 import * as SplashScreen from "expo-splash-screen";
@@ -8,10 +8,21 @@ import {useEffect} from "react";
 import {darkColors} from "@/lib/theme";
 import {SafeAreaProvider} from "react-native-safe-area-context";
 import {StatusBar} from "expo-status-bar";
+import {useColorScheme} from "react-native";
 
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+    const colorScheme = useColorScheme();
+    const baseNavigationTheme = colorScheme === 'dark' ? DarkTheme : DefaultTheme;
+    const navigationTheme = {
+        ...baseNavigationTheme,
+        colors: {
+            ...baseNavigationTheme.colors,
+            background: darkColors.background,
+            card: darkColors.background,
+        },
+    };
     const [fontsLoaded] = useFonts({
         Quicksand_600SemiBold,
         Quicksand_700Bold,
@@ -30,10 +41,12 @@ export default function RootLayout() {
     }
 
     return (
-        <SafeAreaProvider>
-            <AuthProvider>
-                <RootNavigator />
-            </AuthProvider>
+        <SafeAreaProvider style={{backgroundColor: darkColors.background}}>
+            <ThemeProvider value={navigationTheme}>
+                <AuthProvider>
+                    <RootNavigator />
+                </AuthProvider>
+            </ThemeProvider>
             <StatusBar style="light" />
         </SafeAreaProvider>);
 }
