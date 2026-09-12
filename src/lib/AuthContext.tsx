@@ -52,12 +52,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         };
     }, []);
 
-    async function fetchProfile(userId: string) {
+    async function fetchProfile(userId: string): Promise<Profile | null> {
         const { data, error } = await supabase
             .from('profiles')
-            .select('full_name, role, school_id')
+            .select('id, full_name, role, school_id')
             .eq('id', userId)
-            .single();
+            .maybeSingle();
 
         if (error) {
             console.log(error.message);

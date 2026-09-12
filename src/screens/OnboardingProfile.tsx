@@ -9,6 +9,7 @@ import {useAuth} from "@/lib/AuthContext";
 import {showAlert} from "@/lib/alert";
 import {Sun, User, Moon, SunMoon, Upload, Camera} from "lucide-react-native";
 import * as ImagePicker from 'expo-image-picker';
+import {router} from "expo-router";
 
 export default function OnboardingProfileScreen() {
     const {session} = useAuth();
@@ -16,7 +17,14 @@ export default function OnboardingProfileScreen() {
     const [favColor, setFavColor] = useState('');
     const [loadingProfile, setLoadingProfile] = useState(true);
     const [selectedTheme, setSelectedTheme] = useState<Theme>('dark');
-    const [uploadedImage, setUploadedImage] = useState<string | null>(null);
+    const [uploadedImage, setUploadedImage] = useState<ImagePicker.ImagePickerAsset | null>(null);
+
+    // Fast Refresh can retain the URI string used by the previous state format.
+    const imageUri = typeof uploadedImage === 'string' ? uploadedImage : uploadedImage?.uri;
+    const imageFileName = typeof uploadedImage === 'string' ? undefined : uploadedImage?.fileName;
+    const imageLabel = uploadedImage == null
+        ? 'No image selected'
+        : imageFileName || imageUri?.split('/').pop() || 'Unnamed image';
 
     const favoriteColors = [
         {
@@ -81,7 +89,7 @@ export default function OnboardingProfileScreen() {
         });
 
         if (!result.canceled && result.assets[0]) {
-            setUploadedImage(result.assets[0].uri);
+            setUploadedImage(result.assets[0]);
         }
     }
 
@@ -100,7 +108,7 @@ export default function OnboardingProfileScreen() {
         });
 
         if (!result.canceled && result.assets[0]) {
-            setUploadedImage(result.assets[0].uri);
+            setUploadedImage(result.assets[0]);
         }
     }
 
@@ -147,11 +155,12 @@ export default function OnboardingProfileScreen() {
         <SafeAreaView style={{flex: 1, padding: spacing.md}}>
             <OnboardingProgressBar step={2} steps={4} height={20} color={favColor === '' ? darkColors.accent : favColor}/>
             <Text style={{alignSelf: 'center', marginTop: spacing.md, color: darkColors.textPrimary, fontFamily: 'Quicksand_700Bold', fontSize: 30}}>Customize your profile</Text>
-            <View style={{padding: spacing.sm, marginTop: spacing.md}}>
+            <View style={{flex: 1, marginTop: spacing.md}}>
+                <View style={{padding: spacing.sm}}>
                 <View style={{backgroundColor: darkColors.surface, padding: spacing.md, gap: spacing.md, borderRadius: radius.md, marginBottom: spacing.md, flexDirection: 'row'}}>
                     <View style={[styles.avatar, favColor === '' ? { backgroundColor: darkColors.accent} : {backgroundColor: favColor}]}>
-                        {uploadedImage ? (
-                            <Image source={{uri: uploadedImage}} style={styles.avatarImage}/>
+                        {imageUri ? (
+                            <Image source={{uri: imageUri}} style={styles.avatarImage}/>
                         ) : (
                             <User color={darkColors.textPrimary} size={35}/>
                         )}
@@ -192,17 +201,21 @@ export default function OnboardingProfileScreen() {
                     <Text style={{color: darkColors.textPrimary, fontFamily: 'Quicksand_700Bold', fontSize: 16, marginBottom: spacing.sm}}>Upload a profile picture </Text>
                     <Text style={{color: darkColors.textSecondary, fontFamily: 'Quicksand_700Bold', fontSize: 16, marginBottom: spacing.sm}}>(Optional)</Text>
                 </View>
-                <Text style={{color: darkColors.textSecondary, fontFamily: 'Quicksand_700Bold', fontSize: 14, marginBottom: spacing.sm}}>{uploadedImage === null ? 'No image selected' : 'Photo selected'}</Text>
+                <Text numberOfLines={1} ellipsizeMode="middle" style={{color: darkColors.textSecondary, fontFamily: 'Quicksand_700Bold', fontSize: 14, marginBottom: spacing.sm}}>Selected image: {imageLabel}</Text>
                 <View style={{flexDirection: 'row', justifyContent: 'center', gap: spacing.sm, marginTop: spacing.lg}}>
-                    <Pressable onPress={pickProfilePhoto} style={{flexDirection: 'row', backgroundColor: darkColors.accent, paddingVertical: spacing.sm, paddingHorizontal: spacing.lg, borderRadius: radius.sm, gap: spacing.sm}}>
+                    <Pressable onPress={pickProfilePhoto} style={[favColor === '' ? { backgroundColor: darkColors.accent} : {backgroundColor: favColor}, {flexDirection: 'row', paddingVertical: spacing.sm, paddingHorizontal: spacing.lg, borderRadius: radius.sm, gap: spacing.sm}]}>
                         <Upload color={darkColors.textPrimary} size={20}/>
                         <Text style={{color: darkColors.textPrimary, fontFamily: 'Quicksand_700Bold'}}>Upload</Text>
                     </Pressable>
-                    <Pressable onPress={takeProfilePhoto} style={{flexDirection: 'row', backgroundColor: darkColors.accent, paddingVertical: spacing.sm, paddingHorizontal: spacing.lg, borderRadius: radius.sm, gap: spacing.sm}}>
+                    <Pressable onPress={takeProfilePhoto} style={[favColor === '' ? { backgroundColor: darkColors.accent} : {backgroundColor: favColor}, {flexDirection: 'row', paddingVertical: spacing.sm, paddingHorizontal: spacing.lg, borderRadius: radius.sm, gap: spacing.sm}]}>
                         <Camera color={darkColors.textPrimary} size={20}/>
                         <Text style={{color: darkColors.textPrimary, fontFamily: 'Quicksand_700Bold'}}>Take photo</Text>
                     </Pressable>
                 </View>
+                </View>
+                <Pressable style={[favColor === '' ? { backgroundColor: darkColors.accent} : {backgroundColor: favColor}, {paddingVertical: spacing.sm, paddingHorizontal: spacing.lg, borderRadius: radius.sm, marginHorizontal: spacing.sm, marginTop: 'auto', width: '85%', alignSelf: 'center'}]} onPress={() => router.push('/(onboarding)/notifications')}>
+                    <Text style={{color: darkColors.textPrimary, fontFamily: 'Inter_400Regular', alignSelf: 'center'}}>Continue -{">"}</Text>
+                </Pressable>
             </View>
         </SafeAreaView>
     )
