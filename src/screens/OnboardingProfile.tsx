@@ -2,22 +2,22 @@ import {View, Text, StyleSheet, ActivityIndicator, FlatList, Pressable, Image} f
 import {SafeAreaView} from "react-native-safe-area-context";
 import {darkColors, radius, spacing} from "@/lib/theme";
 import OnboardingProgressBar from "@/components/OnboardingProgressBar";
-import {useEffect, useState} from "react";
-import {Profile, Theme} from "@/types/types";
-import {supabase} from "@/lib/supabase";
+import {useState} from "react";
+import {Theme} from "@/types/types";
 import {useAuth} from "@/lib/AuthContext";
 import {showAlert} from "@/lib/alert";
 import {Sun, User, Moon, SunMoon, Upload, Camera} from "lucide-react-native";
 import * as ImagePicker from 'expo-image-picker';
 import {router} from "expo-router";
+import {supabase} from "@/lib/supabase";
 
 export default function OnboardingProfileScreen() {
-    const {session} = useAuth();
-    const [profile, setProfile] = useState<Profile | null>(null);
+    const {profile, loading, setProfileDirectly} = useAuth();
     const [favColor, setFavColor] = useState('');
-    const [loadingProfile, setLoadingProfile] = useState(true);
     const [selectedTheme, setSelectedTheme] = useState<Theme>('dark');
     const [uploadedImage, setUploadedImage] = useState<ImagePicker.ImagePickerAsset | null>(null);
+    const [saving, setSaving] = useState(false);
+    const accentColor = favColor || profile?.favorite_color || darkColors.accent;
 
     // Fast Refresh can retain the URI string used by the previous state format.
     const imageUri = typeof uploadedImage === 'string' ? uploadedImage : uploadedImage?.uri;
@@ -64,15 +64,6 @@ export default function OnboardingProfileScreen() {
         },
     ]
 
-    useEffect(() => {
-        if (!session) {
-            setLoadingProfile(false);
-            return;
-        }
-
-        void loadProfile();
-    }, [session])
-
     async function pickProfilePhoto() {
         const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
@@ -112,39 +103,81 @@ export default function OnboardingProfileScreen() {
         }
     }
 
-    async function loadProfile() {
-        if (!session) {
-            setLoadingProfile(false);
-            return;
+    async function saveProfileInfo() {
+        if (!profile) return;
+
+        setSaving(true);
+        let avatarPath: string | undefined;
+
+        async function removeUnreferencedAvatar() {
+            if (!avatarPath || avatarPath === profile?.avatar_path) return;
+
+            const {error: removeError} = await supabase.storage.from('avatars').remove([avatarPath]);
+            if (removeError) {
+                console.log('Could not remove unreferenced avatar:', removeError.message);
+            }
         }
 
-        setLoadingProfile(true);
-
         try {
-            const {data, error} = await supabase.from('profiles').select('full_name, role, school_id, id').eq('id', session.user.id).single();
+            if (uploadedImage && imageUri) {
+                const response = await fetch(imageUri);
+                if (!response.ok) {
+                    showAlert('Could not read the selected image.');
+                    return;
+                }
+
+                const fileExtension = uploadedImage.fileName?.split('.').pop()?.toLowerCase()
+                    ?? imageUri.split('.').pop()?.split('?')[0]
+                    ?? 'jpg';
+                const path = `${profile.id}/avatar.${fileExtension}`;
+                const arrayBuffer = await response.arrayBuffer();
+                const { data, error: uploadError } = await supabase.storage
+                    .from('avatars')
+                    .upload(path, arrayBuffer, {
+                        contentType: uploadedImage.mimeType ?? 'image/jpeg',
+                        upsert: true,
+                    });
+
+                if (uploadError) {
+                    showAlert(uploadError.message);
+                    return;
+                }
+
+                avatarPath = data.path;
+            }
+
+            const { data: updatedProfile, error} = await supabase
+                .from('profiles')
+                .update({
+                    favorite_color: favColor || null,
+                    theme_preference: selectedTheme,
+                    ...(avatarPath ? {avatar_path: avatarPath} : {}),
+                })
+                .eq('id', profile.id).select('id, full_name, role, school_id, onboarding_completed, favorite_color, theme_preference, avatar_path').single();
 
             if (error) {
+                await removeUnreferencedAvatar();
                 showAlert(error.message);
                 return;
             }
 
-            if (!data) {
-                showAlert('Error loading profile');
-                return;
-            }
-
-            setProfile(data);
+            setProfileDirectly(updatedProfile)
+            router.push('/(onboarding)/notifications');
+        } catch (error) {
+            await removeUnreferencedAvatar();
+            showAlert(error instanceof Error ? error.message : 'Could not save your profile. Please try again.');
         } finally {
-            setLoadingProfile(false);
+            setSaving(false);
         }
     }
+
     if (!profile) {
         return (
             <SafeAreaView style={{flex: 1, padding: spacing.md}}>
-                <OnboardingProgressBar step={2} steps={4} height={20} color={favColor === '' ? darkColors.accent : favColor}/>
+                <OnboardingProgressBar step={2} steps={4} height={20} color={accentColor}/>
                 <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
-                    {loadingProfile
-                        ? <ActivityIndicator color={darkColors.accent}/>
+                    {loading
+                        ? <ActivityIndicator color={accentColor}/>
                         : <Text style={{color: darkColors.textPrimary}}>Unable to load your profile.</Text>}
                 </View>
             </SafeAreaView>
@@ -153,12 +186,12 @@ export default function OnboardingProfileScreen() {
 
     return (
         <SafeAreaView style={{flex: 1, padding: spacing.md}}>
-            <OnboardingProgressBar step={2} steps={4} height={20} color={favColor === '' ? darkColors.accent : favColor}/>
+            <OnboardingProgressBar step={2} steps={4} height={20} color={accentColor}/>
             <Text style={{alignSelf: 'center', marginTop: spacing.md, color: darkColors.textPrimary, fontFamily: 'Quicksand_700Bold', fontSize: 30}}>Customize your profile</Text>
             <View style={{flex: 1, marginTop: spacing.md}}>
                 <View style={{padding: spacing.sm}}>
                 <View style={{backgroundColor: darkColors.surface, padding: spacing.md, gap: spacing.md, borderRadius: radius.md, marginBottom: spacing.md, flexDirection: 'row'}}>
-                    <View style={[styles.avatar, favColor === '' ? { backgroundColor: darkColors.accent} : {backgroundColor: favColor}]}>
+                    <View style={[styles.avatar, {backgroundColor: accentColor}]}>
                         {imageUri ? (
                             <Image source={{uri: imageUri}} style={styles.avatarImage}/>
                         ) : (
@@ -203,18 +236,20 @@ export default function OnboardingProfileScreen() {
                 </View>
                 <Text numberOfLines={1} ellipsizeMode="middle" style={{color: darkColors.textSecondary, fontFamily: 'Quicksand_700Bold', fontSize: 14, marginBottom: spacing.sm}}>Selected image: {imageLabel}</Text>
                 <View style={{flexDirection: 'row', justifyContent: 'center', gap: spacing.sm, marginTop: spacing.lg}}>
-                    <Pressable onPress={pickProfilePhoto} style={[favColor === '' ? { backgroundColor: darkColors.accent} : {backgroundColor: favColor}, {flexDirection: 'row', paddingVertical: spacing.sm, paddingHorizontal: spacing.lg, borderRadius: radius.sm, gap: spacing.sm}]}>
+                    <Pressable onPress={pickProfilePhoto} style={{backgroundColor: accentColor, flexDirection: 'row', paddingVertical: spacing.sm, paddingHorizontal: spacing.lg, borderRadius: radius.sm, gap: spacing.sm}}>
                         <Upload color={darkColors.textPrimary} size={20}/>
                         <Text style={{color: darkColors.textPrimary, fontFamily: 'Quicksand_700Bold'}}>Upload</Text>
                     </Pressable>
-                    <Pressable onPress={takeProfilePhoto} style={[favColor === '' ? { backgroundColor: darkColors.accent} : {backgroundColor: favColor}, {flexDirection: 'row', paddingVertical: spacing.sm, paddingHorizontal: spacing.lg, borderRadius: radius.sm, gap: spacing.sm}]}>
+                    <Pressable onPress={takeProfilePhoto} style={{backgroundColor: accentColor, flexDirection: 'row', paddingVertical: spacing.sm, paddingHorizontal: spacing.lg, borderRadius: radius.sm, gap: spacing.sm}}>
                         <Camera color={darkColors.textPrimary} size={20}/>
                         <Text style={{color: darkColors.textPrimary, fontFamily: 'Quicksand_700Bold'}}>Take photo</Text>
                     </Pressable>
                 </View>
                 </View>
-                <Pressable style={[favColor === '' ? { backgroundColor: darkColors.accent} : {backgroundColor: favColor}, {paddingVertical: spacing.sm, paddingHorizontal: spacing.lg, borderRadius: radius.sm, marginHorizontal: spacing.sm, marginTop: 'auto', width: '85%', alignSelf: 'center'}]} onPress={() => router.push('/(onboarding)/notifications')}>
-                    <Text style={{color: darkColors.textPrimary, fontFamily: 'Inter_400Regular', alignSelf: 'center'}}>Continue -{">"}</Text>
+                <Pressable disabled={saving} style={{backgroundColor: accentColor, paddingVertical: spacing.sm, paddingHorizontal: spacing.lg, borderRadius: radius.sm, marginHorizontal: spacing.sm, marginTop: 'auto', width: '85%', alignSelf: 'center'}} onPress={saveProfileInfo}>
+                    {saving
+                        ? <ActivityIndicator color={darkColors.textPrimary}/>
+                        : <Text style={{color: darkColors.textPrimary, fontFamily: 'Inter_400Regular', alignSelf: 'center'}}>Continue -{">"}</Text>}
                 </Pressable>
             </View>
         </SafeAreaView>

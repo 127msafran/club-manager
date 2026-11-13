@@ -9,6 +9,12 @@ type AuthContextType = {
     loading: boolean;
     refreshProfile: () => Promise<void>;
     setProfileDirectly: (profile: Profile) => void;
+    completeOnboarding: () => Promise<boolean>;
+};
+
+type ProfileFetchResult = {
+    profile: Profile | null;
+    failed: boolean;
 };
 
 const AuthContext = createContext<AuthContextType>({
@@ -17,6 +23,7 @@ const AuthContext = createContext<AuthContextType>({
     loading: true,
     refreshProfile: async () => {},
     setProfileDirectly: () => {},
+    completeOnboarding: async () => false,
 });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -52,19 +59,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         };
     }, []);
 
-    async function fetchProfile(userId: string): Promise<Profile | null> {
+    async function fetchProfile(userId: string): Promise<ProfileFetchResult> {
         const { data, error } = await supabase
             .from('profiles')
-            .select('id, full_name, role, school_id')
+            .select('id, full_name, role, school_id, onboarding_completed, favorite_color, theme_preference, avatar_path')
             .eq('id', userId)
             .maybeSingle();
 
         if (error) {
             console.log(error.message);
-            return null;
+            return { profile: null, failed: true };
         }
 
-        return data;
+        return { profile: data, failed: false };
     }
 
     useEffect(() => {
@@ -80,12 +87,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         setProfileChecked(false);
 
+        const userId = session.user.id;
         const thisRequestId = ++profileRequestId.current;
-        fetchProfile(session.user.id).then((data) => {
+
+        async function loadProfile() {
+            let { profile: fetchedProfile, failed } = await fetchProfile(userId);
             if (thisRequestId !== profileRequestId.current) return; // superseded by a newer update
-            setProfile(data);
+
+            // A brand-new session can arrive just before SignUpScreen finishes
+            // inserting its profile row. Recheck once before treating the
+            // missing row as a deleted account and clearing the session.
+            if (!fetchedProfile && !failed) {
+                await new Promise((resolve) => setTimeout(resolve, 500));
+                if (thisRequestId !== profileRequestId.current) return;
+
+                ({ profile: fetchedProfile, failed } = await fetchProfile(userId));
+                if (thisRequestId !== profileRequestId.current) return;
+            }
+
+            // A saved session with no profile after the recheck means its
+            // account was removed (for example, a deleted test user). Clear
+            // that stale session instead of routing into onboarding without
+            // profile data.
+            if (!fetchedProfile && !failed) {
+                await supabase.auth.signOut();
+                if (thisRequestId !== profileRequestId.current) return;
+                setSession(null);
+            }
+
+            setProfile(fetchedProfile);
             setProfileChecked(true);
-        });
+        }
+
+        void loadProfile();
     }, [session, sessionChecked]);
 
     // Network-based refresh — re-fetches from the database. Prefer
@@ -96,9 +130,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!session) return;
 
         const thisRequestId = ++profileRequestId.current;
-        const data = await fetchProfile(session.user.id);
+        const { profile: fetchedProfile } = await fetchProfile(session.user.id);
         if (thisRequestId !== profileRequestId.current) return;
-        setProfile(data);
+        setProfile(fetchedProfile);
         setProfileChecked(true);
     }
 
@@ -113,12 +147,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setProfileChecked(true);
     }
 
+    async function completeOnboarding(): Promise<boolean> {
+        if (!session) return false;
+
+        const { data, error } = await supabase
+            .from('profiles')
+            .update({ onboarding_completed: true })
+            .eq('id', session.user.id)
+            .select('id, full_name, role, school_id, onboarding_completed, favorite_color, theme_preference, avatar_path')
+            .single();
+
+        if (error) {
+            console.log(error.message);
+            return false;
+        }
+
+        setProfileDirectly(data);
+        return true;
+    }
+
     // Overall "loading" is true until both the session check AND the
     // profile fetch (if there is one to do) have finished.
     const loading = !sessionChecked || !profileChecked;
 
     return (
-        <AuthContext.Provider value={{ session, profile, loading, refreshProfile, setProfileDirectly }}>
+        <AuthContext.Provider value={{ session, profile, loading, refreshProfile, setProfileDirectly, completeOnboarding }}>
             {children}
         </AuthContext.Provider>
     );

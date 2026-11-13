@@ -13,6 +13,10 @@ export interface Profile {
     full_name: string;
     role: UserRoles;
     school_id: string;
+    onboarding_completed: boolean;
+    favorite_color: string | null;
+    theme_preference: Theme;
+    avatar_path: string | null;
 }
 
 export interface Club {
@@ -54,4 +58,14 @@ export interface Announcement {
     profiles: {
         full_name: string;
     }
+}
+
+export interface Task {
+    id: string;
+    club_id: string;
+    title: string;
+    description: string | null;
+    due_at: string | null;
+    created_by: string;
+    created_at: string;
 }

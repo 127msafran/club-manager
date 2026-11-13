@@ -8,7 +8,11 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.itzmace.clubmanager",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -35,6 +39,7 @@
       "eas": {
         "projectId": "f83b8eec-3263-4f8c-855b-d4e4fc3fdba3"
       }
-    }
+    },
+    "owner": "itzmace"
   }
 }

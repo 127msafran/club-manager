@@ -1,6 +1,7 @@
 import {RosterEntry} from "@/types/types";
 import {View, Text, StyleSheet} from "react-native";
 import {darkColors, radius, spacing} from "@/lib/theme";
+import {useAuth} from "@/lib/AuthContext";
 
 interface RoleSectionProps {
     title: string;
@@ -9,16 +10,18 @@ interface RoleSectionProps {
 }
 
 export default function RoleSection(props: RoleSectionProps) {
+    const { profile } = useAuth();
+    const accentColor = profile?.favorite_color ?? darkColors.accent;
+
     return (
         <View style={styles.container}>
-
             <Text style={styles.sectionTitle}>{props.title}</Text>
             {props.members.length === 0 ? (
                 <Text style={styles.emptyText}>{props.emptyMessage}</Text>
             ) : (
                 props.members.map((item) => (
                     <View key={item.id} style={styles.personCard}>
-                        <View style={styles.avatar}>
+                        <View style={[styles.avatar, {backgroundColor: accentColor}]}>
                             <Text style={styles.avatarText}>{item.profiles.full_name.charAt(0)}</Text>
                         </View>
                         <Text style={styles.personName}>{item.profiles.full_name}</Text>
@@ -58,8 +61,7 @@ const styles = StyleSheet.create({
         height: 40,
         borderRadius: 20,
         justifyContent: 'center',
-        alignItems: 'center',
-        backgroundColor: darkColors.accent,
+        alignItems: 'center'
     },
     avatarText: {
         color: darkColors.textPrimary,

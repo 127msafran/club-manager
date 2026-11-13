@@ -21,7 +21,8 @@ interface AnnouncementsSectionProps {
 }
 
 export default function AnnouncementsSection(props: AnnouncementsSectionProps) {
-    const { session } = useAuth();
+    const { session, profile } = useAuth();
+    const accentColor = profile?.favorite_color ?? darkColors.accent;
     const canManageAnnouncements = props.userClubRole === 'officer' || props.userClubRole === 'advisor';
     const [loadingAnnouncements, setLoadingAnnouncements] = useState(false);
     const [saving, setSaving] = useState(false);
@@ -151,19 +152,19 @@ export default function AnnouncementsSection(props: AnnouncementsSectionProps) {
     }
 
     if (loadingAnnouncements) {
-        return <View style={{flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: darkColors.background}}><ActivityIndicator color={darkColors.accent}/></View>;
+        return <View style={{flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: darkColors.background}}><ActivityIndicator color={accentColor}/></View>;
     }
 
     return (
         <View style={{padding: spacing.sm}}>
-            {canManageAnnouncements ? (
-                <Pressable style={{marginBottom: spacing.md, paddingHorizontal: spacing.sm, paddingTop: spacing.md}} onPress={() => setCreateAnnouncement(true)}>
-                    <Text style={{color: darkColors.accent, fontFamily: 'Inter_600SemiBold', fontSize: 15}}>+ New Announcement</Text>
+            {canManageAnnouncements && (
+                <Pressable style={{marginBottom: spacing.md, paddingHorizontal: spacing.sm}} onPress={() => setCreateAnnouncement(true)}>
+                    <Text style={{color: accentColor, fontFamily: 'Inter_600SemiBold', fontSize: 15}}>+ New Announcement</Text>
                 </Pressable>
-            ) : undefined}
+            )}
             {clubAnnouncements.map((item) => (
-                <View key={item.id} style={{backgroundColor: darkColors.surface, borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.md, position: 'relative', zIndex: props.selectedAnnouncement?.id === item.id ? 2 : 0}}>
-                    <View style={{flexDirection: 'row', justifyContent: 'space-between', paddingBottom: spacing.md, alignItems: 'center'}}>
+                <View key={item.id} style={[!canManageAnnouncements ? {marginTop: spacing.md} : undefined, {backgroundColor: darkColors.surface, borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.md}]}>
+                    <View style={{flexDirection: 'row', justifyContent: 'space-between', marginBottom: spacing.sm}}>
                         <View style={{flexDirection: 'column'}}>
                             <Text style={{color: darkColors.textPrimary, fontSize: 18, fontFamily: 'Quicksand_700Bold'}}>{item.profiles.full_name}</Text>
                             <Text style={{color: darkColors.textSecondary, fontSize: 14, fontFamily: 'Quicksand_700Bold'}}>{formatDate(item.created_at)}</Text>
@@ -222,7 +223,7 @@ export default function AnnouncementsSection(props: AnnouncementsSectionProps) {
                             value={createAnnouncementContent}
                             onChangeText={setCreateAnnouncementContent}
                             multiline
-                            style={{backgroundColor: darkColors.background, color: darkColors.textPrimary, padding: spacing.sm, borderRadius: radius.md, height: 100, fontFamily: 'Inter_400Regular'}}
+                            style={{backgroundColor: darkColors.background, color: darkColors.textPrimary, padding: spacing.md, borderRadius: radius.md, height: 100, fontFamily: 'Inter_400Regular'}}
                             placeholderTextColor={darkColors.textSecondary}
                             textAlignVertical={'top'}
                         />

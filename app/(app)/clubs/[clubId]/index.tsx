@@ -1,7 +1,7 @@
 import {useFocusEffect, useLocalSearchParams, useNavigation} from "expo-router";
 import {ActivityIndicator, Pressable, ScrollView, Text, View} from "react-native";
 import {useCallback, useEffect, useState} from "react";
-import {Announcement, Club, ClubRoles, SectionTypes} from "@/types/types";
+import {Announcement, Club, ClubRoles, SectionTypes, Task} from "@/types/types";
 import {SafeAreaView} from "react-native-safe-area-context";
 import {supabase} from "@/lib/supabase";
 import {showAlert} from "@/lib/alert";
@@ -9,6 +9,7 @@ import {darkColors, radius, spacing} from "@/lib/theme";
 import PeopleSection from "@/components/PeopleSection";
 import AnnouncementsSection from "@/components/AnnouncementsSection";
 import {useAuth} from "@/lib/AuthContext";
+import TasksSection from "@/components/TasksSection";
 
 type TabsNavigation = {
     addListener: (event: 'tabPress', listener: () => void) => () => void;
@@ -16,14 +17,16 @@ type TabsNavigation = {
 
 export default function ClubWithId() {
     const { clubId } = useLocalSearchParams();
+    const { session, profile } = useAuth();
+    const accentColor = profile?.favorite_color ?? darkColors.accent;
     const normalizedClubId = Array.isArray(clubId) ? clubId[0] : clubId;
-    const { session } = useAuth();
     const tabsNavigation = useNavigation<TabsNavigation>('/(app)');
     const [userClubRole, setUserClubRole] = useState<ClubRoles | null>(null);
     const [activeSection, setActiveSection] = useState<SectionTypes>('announcements');
     const [club, setClub] = useState<Club | null>(null);
     const [loading, setLoading] = useState(false);
     const [selectedAnnouncement, setSelectedAnnouncement] = useState<Announcement | null>(null);
+    const [selectedTask, setSelectedTask] = useState<Task | null>(null);
 
     useEffect(() => {
         if (!session) return;
@@ -33,12 +36,18 @@ export default function ClubWithId() {
 
     useFocusEffect(
         useCallback(() => {
-            return () => setSelectedAnnouncement(null);
+            return () => {
+                setSelectedAnnouncement(null);
+                setSelectedTask(null);
+            };
         }, [])
     );
 
     useEffect(() => {
-        return tabsNavigation.addListener('tabPress', () => setSelectedAnnouncement(null));
+        return tabsNavigation.addListener('tabPress', () => {
+            setSelectedAnnouncement(null);
+            setSelectedTask(null);
+        });
     }, [tabsNavigation]);
 
     async function loadStuff() {
@@ -89,7 +98,7 @@ export default function ClubWithId() {
     if (loading) {
         return (
             <SafeAreaView style={{flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: darkColors.background}} edges={['top', 'left', 'right']}>
-                <ActivityIndicator color={darkColors.accent}/>
+                <ActivityIndicator color={accentColor}/>
             </SafeAreaView>
         );
     }
@@ -101,28 +110,31 @@ export default function ClubWithId() {
                 contentContainerStyle={{padding: spacing.sm, flexGrow: 1, backgroundColor: darkColors.background}}
             >
                 <View
-                    style={{backgroundColor: darkColors.surface, borderRadius: radius.md, paddingTop: spacing.md, paddingLeft: spacing.md, paddingRight: spacing.md}}
+                    style={{backgroundColor: darkColors.surface, borderRadius: radius.md, paddingTop: spacing.md, paddingHorizontal: spacing.md, borderBottomColor: darkColors.textSecondary, borderBottomWidth: 2, marginBottom: spacing.sm}}
                 >
-                    <Text style={{fontFamily: 'Quicksand_700Bold', fontSize: 22, color: darkColors.textPrimary}}>{club?.name}</Text>
+                    <Text style={{fontFamily: 'Quicksand_700Bold', fontSize: 26, color: darkColors.textPrimary}}>{club?.name}</Text>
                     <Text style={{fontFamily: 'Inter_400Regular', color: darkColors.textSecondary}}>{club?.description}</Text>
                     <View style={{flexDirection: 'row', gap: spacing.lg, backgroundColor: darkColors.surface, justifyContent: 'center', marginTop: spacing.sm}}>
-                        <Pressable onPress={() => {
+                        <Pressable style={[activeSection === 'announcements' ? {borderBottomWidth: 2, borderBottomColor: accentColor, marginBottom: -2} : undefined]} onPress={() => {
                             setSelectedAnnouncement(null);
+                            setSelectedTask(null);
                             setActiveSection('announcements');
                         }}>
-                            <Text style={[activeSection === 'announcements' ? {color: darkColors.accent, borderBottomWidth: 2, borderBottomColor: darkColors.accent} : {color: darkColors.textSecondary}, {fontFamily: 'Inter_600SemiBold', paddingBottom: spacing.sm}]}>Announcements</Text>
+                            <Text style={[activeSection === 'announcements' ? {color: accentColor} : {color: darkColors.textSecondary}, {fontFamily: 'Inter_600SemiBold', paddingBottom: spacing.sm}]}>Announcements</Text>
                         </Pressable>
-                        <Pressable onPress={() => {
+                        <Pressable style={[activeSection === 'tasks' ? {borderBottomWidth: 2, borderBottomColor: accentColor, marginBottom: -2} : undefined]} onPress={() => {
                             setSelectedAnnouncement(null);
+                            setSelectedTask(null);
                             setActiveSection('tasks');
                         }}>
-                            <Text style={[activeSection === 'tasks' ? {color: darkColors.accent, borderBottomWidth: 2, borderBottomColor: darkColors.accent} : {color: darkColors.textSecondary}, {fontFamily: 'Inter_600SemiBold', paddingBottom: spacing.sm}]}>Tasks</Text>
+                            <Text style={[activeSection === 'tasks' ? {color: accentColor} : {color: darkColors.textSecondary}, {fontFamily: 'Inter_600SemiBold', paddingBottom: spacing.sm}]}>Tasks</Text>
                         </Pressable>
-                        <Pressable onPress={() => {
+                        <Pressable style={[activeSection === 'people' ? {borderBottomWidth: 2, borderBottomColor: accentColor, marginBottom: -2} : undefined]} onPress={() => {
                             setSelectedAnnouncement(null);
+                            setSelectedTask(null);
                             setActiveSection('people');
                         }}>
-                            <Text style={[activeSection === 'people' ? {color: darkColors.accent, borderBottomWidth: 2, borderBottomColor: darkColors.accent} : {color: darkColors.textSecondary}, {fontFamily: 'Inter_600SemiBold', paddingBottom: spacing.sm}]}>People</Text>
+                            <Text style={[activeSection === 'people' ? {color: accentColor} : {color: darkColors.textSecondary}, {fontFamily: 'Inter_600SemiBold', paddingBottom: spacing.sm}]}>People</Text>
                         </Pressable>
                     </View>
                 </View>
@@ -130,15 +142,18 @@ export default function ClubWithId() {
                     <AnnouncementsSection clubId={normalizedClubId} userClubRole={userClubRole} selectedAnnouncement={selectedAnnouncement} setSelectedAnnouncement={setSelectedAnnouncement}/>
                 )}
                 {activeSection === 'tasks' && (
-                    <Text>Tasks section</Text>
+                    <TasksSection clubId={normalizedClubId} userClubRole={userClubRole} selectedTask={selectedTask} setSelectedTask={setSelectedTask}/>
                 )}
                 {activeSection === 'people' && (
                     <PeopleSection clubId={normalizedClubId}/>
                 )}
-                {selectedAnnouncement !== null && (
+                {(selectedAnnouncement !== null || selectedTask !== null) && (
                     <Pressable
                         style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 1}}
-                        onPress={() => setSelectedAnnouncement(null)}
+                        onPress={() => {
+                            setSelectedAnnouncement(null);
+                            setSelectedTask(null);
+                        }}
                     />
                 )}
             </ScrollView>

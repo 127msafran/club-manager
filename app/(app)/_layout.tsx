@@ -6,15 +6,20 @@ import {Home, Shield, Users} from "lucide-react-native";
 
 export default function AppLayout() {
     const {session, profile} = useAuth();
+    const accentColor = profile?.favorite_color ?? darkColors.accent;
 
     if (!session) {
-        return <Redirect href="/"/>;
+        return <Redirect href="/(auth)"/>;
+    }
+
+    if (!profile?.onboarding_completed) {
+        return <Redirect href="/(onboarding)"/>;
     }
 
     return (
         <Tabs
             screenOptions={{
-                tabBarActiveTintColor: darkColors.accent,
+                tabBarActiveTintColor: accentColor,
                 tabBarInactiveTintColor: darkColors.textSecondary,
                 headerShown: false,
                 sceneStyle: {backgroundColor: darkColors.background},

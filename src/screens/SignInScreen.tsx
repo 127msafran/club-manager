@@ -61,7 +61,7 @@ export default function SignInScreen() {
             </Pressable>
             <View style={{flexDirection: 'row'}}>
                 <Text style={{color: darkColors.textSecondary, fontFamily: 'Inter_400Regular'}}>Don't have an account? </Text>
-                <Pressable onPress={() => router.push("/")}>
+                <Pressable onPress={() => router.push("/(auth)")}>
                     <Text style={{color: darkColors.accent, fontFamily: 'Inter_400Regular'}}>Sign Up</Text>
                 </Pressable>
             </View>

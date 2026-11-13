@@ -84,7 +84,8 @@ export default function SignUpScreen() {
             id: data.user.id,
             school_id: matchedSchool.id,
             full_name: fullName,
-            role: 'student'
+            role: 'student',
+            onboarding_completed: false,
         })
 
         if (profileError) {
@@ -98,6 +99,10 @@ export default function SignUpScreen() {
             full_name: fullName,
             role: 'student',
             school_id: matchedSchool.id,
+            onboarding_completed: false,
+            favorite_color: null,
+            theme_preference: 'auto',
+            avatar_path: null,
         });
 
         router.replace('/(onboarding)');
