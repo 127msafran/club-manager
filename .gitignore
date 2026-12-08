@@ -43,3 +43,4 @@ yarn-error.*
 
 .env.eas-simulator
 
+agent-output/
