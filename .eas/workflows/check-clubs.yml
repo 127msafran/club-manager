@@ -1,0 +1,55 @@
+name: Check Clubs on iOS
+on:
+  workflow_dispatch: {}
+
+jobs:
+  fingerprint:
+    type: fingerprint
+    environment: preview
+  find_build:
+    type: get-build
+    needs: [fingerprint]
+    params:
+      platform: ios
+      simulator: true
+      profile: preview
+      fingerprint_hash: ${{ needs.fingerprint.outputs.ios_fingerprint_hash }}
+      wait_for_in_progress: true
+  build:
+    type: build
+    needs: [find_build]
+    if: ${{ !needs.find_build.outputs.build_id }}
+    params:
+      platform: ios
+      profile: preview
+  repack:
+    type: repack
+    needs: [find_build]
+    if: ${{ needs.find_build.outputs.build_id }}
+    params:
+      build_id: ${{ needs.find_build.outputs.build_id }}
+      profile: preview
+  check:
+    needs: [find_build]
+    after: [build, repack]
+    environment: preview
+    env:
+      BUILD_ID: ${{ after.build.outputs.build_id || after.repack.outputs.build_id }}
+    steps:
+      - uses: eas/checkout
+      - uses: eas/install_node_modules
+      - name: Verify the Clubs list
+        run: |
+          set -euo pipefail
+          source .eas/agents/start-session.sh ios "$BUILD_ID" "Clubs check" clubs-check
+          cat .eas/agents/check-clubs.md agent-output/device.md > agent-output/prompt.md
+          env -u EXPO_TOKEN -u EXPO_TOKEN_SIMULATOR -u GITHUB_TOKEN \
+            timeout 20m bash .eas/agents/run-agent.sh agent-output/prompt.md device
+          head -n 1 agent-output/evidence/verdict.md | grep -E '^PASS: .+'
+      - name: Save the report and screenshots
+        if: ${{ always() }}
+        uses: eas/upload_artifact
+        with:
+          type: other
+          name: clubs-check
+          path: agent-output/evidence/**/*
