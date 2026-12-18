@@ -11,7 +11,7 @@ These features are wired into the current routes and data calls. This list descr
 | Accounts and onboarding | Sign up with email, password, and a school selection. Sign in, personalize a profile with an optional avatar and accent color, respond to a notification permission prompt, and sign out. |
 | Club directory | Browse clubs filtered by the signed-in user's school, join or leave a club, and view its roster. |
 | Club workspace | Read announcements, view the People roster, and open Tasks to see their details. Members can mark a Task complete or undo their own completion. The app records completion separately for each member. |
-| Club management | The workspace includes announcement and Task management controls for advisers and officers. |
+| Club management | Advisers and officers can manage announcements. Only advisers currently have Task management controls. |
 | School administration | The Admin dashboard shows club and membership counts and provides controls to create clubs and change user roles. The Clubs screen also includes admin controls to edit and delete clubs. |
 
 ## Planned functionality
